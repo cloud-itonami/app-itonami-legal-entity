@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-legal-entity under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objLegalEntity = defineObject({
   apiName: "LegalEntity",
   displayName: "Legal Entity",
   pluralDisplayName: "Legal Entitys",
-  description: "A registered legal entity identified by its GLEIF LEI, representing the canonical record in the registry.",
+  description: "A registered legal entity tracked in the Itonami registry, keyed by LEI or internal identifier.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,14 +137,17 @@ export const objLegalEntity = defineObject({
     leiCode: str(),
     legalName: str(),
     jurisdictionCode: str(),
-    entityStatus: str(),
-    registrationDate: ts(),
-    gleifCoverage: bool(),
-    edgeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationStatus: str(),
+    isicCode: str(),
+    lastVerifiedAt: ts(),
+    layerId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,22 +157,23 @@ export const objFilingRecord = defineObject({
   apiName: "FilingRecord",
   displayName: "Filing Record",
   pluralDisplayName: "Filing Records",
-  description: "A regulatory filing submitted to or concerning a legal entity, tracked through the registry lifecycle.",
+  description: "A regulatory filing submitted on behalf of a legal entity, tracking submission lifecycle and validation state.",
   primaryKeyPropertyApiName: "filingId",
   titlePropertyApiName: "filingId",
   implementsInterfaces: interfaceMapping,
   properties: {
     filingId: str(),
-    filingType: str(),
-    submissionDate: ts(),
-    processingStatus: str(),
-    documentUrl: str(),
-    reviewerNotes: str(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    filingType: str(),
+    submissionStatus: str(),
+    submittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,70 +183,53 @@ export const objOwnershipEdge = defineObject({
   apiName: "OwnershipEdge",
   displayName: "Ownership Edge",
   pluralDisplayName: "Ownership Edges",
-  description: "A directed edge representing ownership or control between two legal entities, modeled as a graph relationship.",
+  description: "A directed ownership relationship between two legal entities, representing equity or control links.",
   primaryKeyPropertyApiName: "edgeId",
   titlePropertyApiName: "edgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
     edgeId: str(),
-    ownershipRatio: dbl(),
+    sourceEntityId: str(),
+    targetEntityId: str(),
+    ownershipPercentage: dbl(),
     controlType: str(),
-    effectiveDate: ts(),
-    verified: bool(),
+    verifiedAt: ts(),
+    isActive: bool(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGleifcoverage = defineObject({
-  apiName: "Gleifcoverage",
+export const objGleifCoverage = defineObject({
+  apiName: "GleifCoverage",
   displayName: "GLEIF Coverage",
   pluralDisplayName: "GLEIF Coverages",
-  description: "Coverage status of a legal entity within the GLEIF 3.0M dataset, used by the dispatcher-side RisingWave projection.",
+  description: "GLEIF 3.0M dataset coverage snapshot for a legal entity, tracking sync freshness and data completeness.",
   primaryKeyPropertyApiName: "coverageId",
   titlePropertyApiName: "coverageId",
   implementsInterfaces: interfaceMapping,
   properties: {
     coverageId: str(),
-    datasetVersion: str(),
-    lastSyncedAt: ts(),
-    recordCount: int(),
-    projectionStatus: str(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCollectorTask = defineObject({
-  apiName: "CollectorTask",
-  displayName: "Collector Task",
-  pluralDisplayName: "Collector Tasks",
-  description: "A StateGraph collector task in the lg-clj LangGraph port, responsible for ingesting and normalizing entity data.",
-  primaryKeyPropertyApiName: "taskId",
-  titlePropertyApiName: "taskId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    taskId: str(),
-    taskName: str(),
-    executionState: str(),
-    lastRunAt: ts(),
-    retryCount: int(),
-    assertionCount: int(),
-    layerId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gleifStatus: str(),
+    lastSyncedAt: ts(),
+    dataCompleteness: dbl(),
+    syncCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,21 +239,53 @@ export const objRegistryLayer = defineObject({
   apiName: "RegistryLayer",
   displayName: "Registry Layer",
   pluralDisplayName: "Registry Layers",
-  description: "A distinct implementation layer within the legal-entity repository (appview, kotoba, lg-clj, or dispatcher), each with its own runtime and build root.",
+  description: "A logical registry layer (e.g. RisingWave projection, AT PDS, LangGraph collector) that governs a subset of legal entity data.",
   primaryKeyPropertyApiName: "layerId",
   titlePropertyApiName: "layerId",
   implementsInterfaces: interfaceMapping,
   properties: {
     layerId: str(),
     layerName: str(),
-    language: str(),
-    isOperational: bool(),
-    testCount: int(),
-    lastMigrationAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    layerType: str(),
+    isPrimary: bool(),
+    recordCount: int(),
+    lastSyncedAt: ts(),
+    healthStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCollectorTask = defineObject({
+  apiName: "CollectorTask",
+  displayName: "Collector Task",
+  pluralDisplayName: "Collector Tasks",
+  description: "A LangGraph StateGraph task that collects, validates, or dispatches legal entity data from an upstream source.",
+  primaryKeyPropertyApiName: "taskId",
+  titlePropertyApiName: "taskId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    taskId: str(),
+    taskName: str(),
+    entityId: str(),
+    taskStatus: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    retryCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -274,8 +337,8 @@ export const linkEntityHasOwnershipEdge = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEntityCoveredByGleif = defineLink({
-  apiName: "entityCoveredByGleif",
+export const linkEntityHasGleifCoverage = defineLink({
+  apiName: "entityHasGleifCoverage",
   one: {
     object: objLegalEntity,
     metadata: {
@@ -286,21 +349,44 @@ export const linkEntityCoveredByGleif = defineLink({
     },
   },
   toMany: {
-    object: objGleifcoverage,
+    object: objGleifCoverage,
     metadata: {
-      apiName: "coveredEntity",
-      displayName: "coveredEntity",
-      pluralDisplayName: "coveredEntity",
+      apiName: "parentEntity",
+      displayName: "parentEntity",
+      pluralDisplayName: "parentEntity",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLayerContainsCollector = defineLink({
-  apiName: "layerContainsCollector",
+export const linkLayerContainsEntity = defineLink({
+  apiName: "layerContainsEntity",
   one: {
     object: objRegistryLayer,
+    metadata: {
+      apiName: "containedEntities",
+      displayName: "containedEntities",
+      pluralDisplayName: "containedEntities",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalEntity,
+    metadata: {
+      apiName: "governingLayer",
+      displayName: "governingLayer",
+      pluralDisplayName: "governingLayer",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "layerId",
+});
+
+export const linkEntityHasCollectorTask = defineLink({
+  apiName: "entityHasCollectorTask",
+  one: {
+    object: objLegalEntity,
     metadata: {
       apiName: "collectorTasks",
       displayName: "collectorTasks",
@@ -311,43 +397,66 @@ export const linkLayerContainsCollector = defineLink({
   toMany: {
     object: objCollectorTask,
     metadata: {
-      apiName: "parentLayer",
-      displayName: "parentLayer",
-      pluralDisplayName: "parentLayer",
+      apiName: "parentEntity",
+      displayName: "parentEntity",
+      pluralDisplayName: "parentEntity",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "layerId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkOwnershipEdgeLinksEntity = defineLink({
-  apiName: "ownershipEdgeLinksEntity",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "legalEntityRegistryToRepositoryAnchor",
   one: {
-    object: objOwnershipEdge,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "linkedEntities",
-      displayName: "linkedEntities",
-      pluralDisplayName: "linkedEntities",
+      apiName: "legalEntityRegistryGovernedRecords",
+      displayName: "legalEntityRegistryGovernedRecords",
+      pluralDisplayName: "legalEntityRegistryGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objLegalEntity,
     metadata: {
-      apiName: "sourceEdge",
-      displayName: "sourceEdge",
-      pluralDisplayName: "sourceEdge",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "edgeId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "legalEntityRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "legalEntityRegistryDomainItems",
+      displayName: "legalEntityRegistryDomainItems",
+      pluralDisplayName: "legalEntityRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalEntity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterLegalEntity = defineCreateObjectAction({
   objectType: objLegalEntity,
   apiName: "register-legal-entity",
   displayName: "Register Legal Entity",
-  description: "Create a new legal entity record with LEI validation and ISIC classification.",
+  description: "Create a new legal entity record in the registry with initial GLEIF lookup and ISIC classification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -366,13 +475,32 @@ export const actionSubmitFiling = defineCreateObjectAction({
   objectType: objFilingRecord,
   apiName: "submit-filing",
   displayName: "Submit Filing",
-  description: "Submit a regulatory filing against an existing legal entity and set processing status to PENDING.",
+  description: "Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding.",
   status: "active",
   parameterConfiguration: {
     filingId: reqStr(),
+    entityId: reqStr(),
     filingType: reqStr(),
-    submissionDate: reqTs(),
-    processingStatus: reqStr(),
+    submissionStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncGleifCoverage = defineCreateObjectAction({
+  objectType: objGleifCoverage,
+  apiName: "sync-gleif-coverage",
+  displayName: "Sync GLEIF Coverage",
+  description: "Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness.",
+  status: "active",
+  parameterConfiguration: {
+    coverageId: reqStr(),
+    entityId: reqStr(),
+    gleifStatus: reqStr(),
+    lastSyncedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -385,32 +513,13 @@ export const actionVerifyOwnershipEdge = defineCreateObjectAction({
   objectType: objOwnershipEdge,
   apiName: "verify-ownership-edge",
   displayName: "Verify Ownership Edge",
-  description: "Mark an ownership edge as verified against GLEIF source data.",
+  description: "Re-verify an ownership edge against the latest GLEIF and registry data, updating the verifiedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     edgeId: reqStr(),
-    ownershipRatio: reqDbl(),
-    controlType: reqStr(),
-    effectiveDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSyncGleifCoverage = defineCreateObjectAction({
-  objectType: objGleifcoverage,
-  apiName: "sync-gleif-coverage",
-  displayName: "Sync GLEIF Coverage",
-  description: "Trigger synchronization of GLEIF 3.0M dataset and update projection status.",
-  status: "active",
-  parameterConfiguration: {
-    coverageId: reqStr(),
-    datasetVersion: reqStr(),
-    lastSyncedAt: reqTs(),
-    recordCount: reqInt(),
+    sourceEntityId: reqStr(),
+    targetEntityId: reqStr(),
+    ownershipPercentage: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,13 +532,32 @@ export const actionRunCollectorTask = defineCreateObjectAction({
   objectType: objCollectorTask,
   apiName: "run-collector-task",
   displayName: "Run Collector Task",
-  description: "Execute a StateGraph collector task and transition its execution state to RUNNING.",
+  description: "Dispatch a LangGraph StateGraph collector task for a legal entity, initiating data collection or validation.",
   status: "active",
   parameterConfiguration: {
     taskId: reqStr(),
     taskName: reqStr(),
-    executionState: reqStr(),
-    lastRunAt: reqTs(),
+    entityId: reqStr(),
+    taskStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteRegistryLayer = defineCreateObjectAction({
+  objectType: objRegistryLayer,
+  apiName: "promote-registry-layer",
+  displayName: "Promote Registry Layer",
+  description: "Promote a registry layer to primary status, reassigning authoritative source designation.",
+  status: "active",
+  parameterConfiguration: {
+    layerId: reqStr(),
+    layerName: reqStr(),
+    layerType: reqStr(),
+    isPrimary: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -17,17 +17,18 @@ import type {
 
 export namespace FilingRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentUrl'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'filingId'
     | 'filingType'
     | 'governanceStatus'
-    | 'processingStatus'
-    | 'reviewerNotes'
-    | 'submissionDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'submissionStatus'
+    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -39,15 +40,15 @@ export namespace FilingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocumentUrl'
+     *   display name: 'CreatedAt'
      */
-    readonly documentUrl: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +88,27 @@ export namespace FilingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ProcessingStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly processingStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewerNotes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reviewerNotes: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionDate'
+     *   display name: 'SubmissionStatus'
      */
-    readonly submissionDate: $PropType['timestamp'] | undefined;
+    readonly submissionStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface FilingRecord extends $ObjectTypeDefinition {
     strictProps: FilingRecord.StrictProps;
     requiredProps: 'filingId';
     apiName: 'FilingRecord';
-    description: 'A regulatory filing submitted to or concerning a legal entity, tracked through the registry lifecycle.';
+    description: 'A regulatory filing submitted on behalf of a legal entity, tracking submission lifecycle and validation state.';
     displayName: 'Filing Record';
     icon: {
       type: 'blueprint';
@@ -153,10 +160,10 @@ export interface FilingRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentEntity: $ObjectMetadata.Link<LegalEntity, false>;
@@ -168,15 +175,15 @@ export interface FilingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocumentUrl'
+       *   display name: 'CreatedAt'
        */
-      documentUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +223,27 @@ export interface FilingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProcessingStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      processingStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewerNotes'
+       *   display name: 'RepositoryAnchorId'
        */
-      reviewerNotes: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionDate'
+       *   display name: 'SubmissionStatus'
        */
-      submissionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      submissionStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

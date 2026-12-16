@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitFiling {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    documentUrl: {
-      displayName: 'DocumentUrl';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -32,7 +32,7 @@ export namespace submitFiling {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -59,22 +59,28 @@ export namespace submitFiling {
       nullable: false;
       type: 'string';
     };
-    processingStatus: {
-      displayName: 'ProcessingStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    reviewerNotes: {
-      displayName: 'ReviewerNotes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    submissionDate: {
-      displayName: 'SubmissionDate';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submissionStatus: {
+      displayName: 'SubmissionStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     updatedAt: {
@@ -92,16 +98,16 @@ export namespace submitFiling {
   };
 
   /**
-   * Submit a regulatory filing against an existing legal entity and set processing status to PENDING.
+   * Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly documentUrl?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -111,11 +117,13 @@ export namespace submitFiling {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly processingStatus: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reviewerNotes?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly submissionDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly submissionStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace submitFiling {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submit a regulatory filing against an existing legal entity and set processing status to PENDING.
+     * Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitFiling.Params,
@@ -140,30 +148,31 @@ export namespace submitFiling {
 }
 
 /**
- * Submit a regulatory filing against an existing legal entity and set processing status to PENDING.
+ * Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [documentUrl]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} filingId
  * @param {ActionParam.PrimitiveType<"string">} filingType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} processingStatus
- * @param {ActionParam.PrimitiveType<"string">} [reviewerNotes]
- * @param {ActionParam.PrimitiveType<"timestamp">} submissionDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} submissionStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitFiling extends ActionDefinition<submitFiling.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitFiling';
-    description: 'Submit a regulatory filing against an existing legal entity and set processing status to PENDING.';
+    description: 'Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding.';
     displayName: 'Submit Filing';
     modifiedEntities: {
       FilingRecord: {

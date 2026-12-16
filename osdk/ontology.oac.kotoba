@@ -6,57 +6,65 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-legal-entity")
   (:iri-base "https://itonami.cloud/ns/legal-entity-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :legal-entity-registry/LegalEntity
     (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-entity-registry/entityId)
-    (:required [:legal-entity-registry/entityId :legal-entity-registry/leiCode :legal-entity-registry/legalName :legal-entity-registry/jurisdictionCode :legal-entity-registry/entityStatus :legal-entity-registry/registrationDate :legal-entity-registry/gleifCoverage :legal-entity-registry/edgeId])
-    (:invariant "leiCode must match GLEIF 20-character alphanumeric pattern and be unique across all LegalEntity instances.")
-    (:meaning "Canonical S-form representation of a registered legal entity with LEI-keyed identity."))
+    (:required [:legal-entity-registry/entityId :legal-entity-registry/leiCode :legal-entity-registry/legalName :legal-entity-registry/jurisdictionCode :legal-entity-registry/registrationStatus :legal-entity-registry/isicCode :legal-entity-registry/lastVerifiedAt :legal-entity-registry/layerId])
+    (:invariant "A LegalEntity must have a valid leiCode matching ISO 17442 format and a non-empty legalName before registrationStatus can transition to ACTI")
+    (:meaning "governed-registration"))
 
   (class :legal-entity-registry/FilingRecord
     (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-entity-registry/filingId)
-    (:required [:legal-entity-registry/filingId :legal-entity-registry/filingType :legal-entity-registry/submissionDate :legal-entity-registry/processingStatus :legal-entity-registry/documentUrl :legal-entity-registry/reviewerNotes :legal-entity-registry/entityId])
-    (:invariant "processingStatus transitions must follow PENDING→ACCEPTED or PENDING→REJECTED; no reverse transitions allowed.")
-    (:meaning "State machine S-form governing filing transitions from submission through processing to terminal state."))
+    (:required [:legal-entity-registry/filingId :legal-entity-registry/entityId :legal-entity-registry/filingType :legal-entity-registry/submissionStatus :legal-entity-registry/submittedAt])
+    (:invariant "A FilingRecord cannot transition to SUBMITTED unless its validationDigest is non-null and executionMode is set to VALIDATE_AND_EXECUTE.")
+    (:meaning "governed-admission"))
 
   (class :legal-entity-registry/OwnershipEdge
     (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-entity-registry/edgeId)
-    (:required [:legal-entity-registry/edgeId :legal-entity-registry/ownershipRatio :legal-entity-registry/controlType :legal-entity-registry/effectiveDate :legal-entity-registry/verified :legal-entity-registry/entityId])
-    (:invariant "ownershipRatio must be in [0.0, 1.0]; sum of outgoing ratios from any entity must not exceed 1.0.")
-    (:meaning "Directed graph S-form encoding ownership and control relationships between legal entities."))
+    (:required [:legal-entity-registry/edgeId :legal-entity-registry/sourceEntityId :legal-entity-registry/targetEntityId :legal-entity-registry/ownershipPercentage :legal-entity-registry/controlType :legal-entity-registry/verifiedAt :legal-entity-registry/isActive :legal-entity-registry/entityId])
+    (:invariant "An OwnershipEdge must reference two distinct LegalEntity instances and ownershipPercentage must be in the range [0.0, 100.0].")
+    (:meaning "graph-integrity"))
 
-  (class :legal-entity-registry/Gleifcoverage
+  (class :legal-entity-registry/GleifCoverage
     (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-entity-registry/coverageId)
-    (:required [:legal-entity-registry/coverageId :legal-entity-registry/datasetVersion :legal-entity-registry/lastSyncedAt :legal-entity-registry/recordCount :legal-entity-registry/projectionStatus :legal-entity-registry/entityId])
-    (:invariant "lastSyncedAt must be more recent than the previous sync; projectionStatus ERROR requires escalation before next sync.")
-    (:meaning "Coverage tracking S-form for GLEIF dataset synchronization and RisingWave projection health."))
-
-  (class :legal-entity-registry/CollectorTask
-    (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
-    (:primary-key :legal-entity-registry/taskId)
-    (:required [:legal-entity-registry/taskId :legal-entity-registry/taskName :legal-entity-registry/executionState :legal-entity-registry/lastRunAt :legal-entity-registry/retryCount :legal-entity-registry/assertionCount :legal-entity-registry/layerId])
-    (:invariant "layerName must be one of {appview, kotoba, lg-clj, dispatcher}; no two layers may share the same layerId.")
-    (:meaning "Architectural layer S-form distinguishing the four independent implementation layers within the repository."))
+    (:required [:legal-entity-registry/coverageId :legal-entity-registry/entityId :legal-entity-registry/gleifStatus :legal-entity-registry/lastSyncedAt :legal-entity-registry/dataCompleteness :legal-entity-registry/syncCount])
+    (:invariant "A GleifCoverage record is considered stale when lastSyncedAt is older than 90 days; syncCount must be incremented on every sync operation.")
+    (:meaning "data-freshness"))
 
   (class :legal-entity-registry/RegistryLayer
     (:extends [:kotoba/Resource])
-    (:implements [:legal-entity-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-entity-registry/layerId)
-    (:required [:legal-entity-registry/layerId :legal-entity-registry/layerName :legal-entity-registry/language :legal-entity-registry/isOperational :legal-entity-registry/testCount :legal-entity-registry/lastMigrationAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A distinct implementation layer within the legal-entity repository (appview, kotoba, lg-clj, or dispatcher), each with its own runtime and build root."))
+    (:required [:legal-entity-registry/layerId :legal-entity-registry/layerName :legal-entity-registry/layerType :legal-entity-registry/isPrimary :legal-entity-registry/recordCount :legal-entity-registry/lastSyncedAt :legal-entity-registry/healthStatus])
+    (:invariant "Exactly one RegistryLayer with isPrimary=true may exist per domain; promoting a new layer requires demoting the current primary.")
+    (:meaning "source-authority"))
+
+  (class :legal-entity-registry/CollectorTask
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :legal-entity-registry/taskId)
+    (:required [:legal-entity-registry/taskId :legal-entity-registry/taskName :legal-entity-registry/entityId :legal-entity-registry/taskStatus :legal-entity-registry/startedAt :legal-entity-registry/completedAt :legal-entity-registry/retryCount])
+    (:invariant "A CollectorTask cannot transition from RUNNING to COMPLETED unless completedAt is set and retryCount does not exceed the maximum allowed ret")
+    (:meaning "task-lifecycle"))
 
   (relation :legal-entity-registry/entityHasFiling
     (:from :legal-entity-registry/LegalEntity)
@@ -68,49 +76,67 @@
     (:to :legal-entity-registry/OwnershipEdge)
     (:foreign-key :legal-entity-registry/entityId))
 
-  (relation :legal-entity-registry/entityCoveredByGleif
+  (relation :legal-entity-registry/entityHasGleifCoverage
     (:from :legal-entity-registry/LegalEntity)
-    (:to :legal-entity-registry/Gleifcoverage)
+    (:to :legal-entity-registry/GleifCoverage)
     (:foreign-key :legal-entity-registry/entityId))
 
-  (relation :legal-entity-registry/layerContainsCollector
+  (relation :legal-entity-registry/layerContainsEntity
     (:from :legal-entity-registry/RegistryLayer)
-    (:to :legal-entity-registry/CollectorTask)
+    (:to :legal-entity-registry/LegalEntity)
     (:foreign-key :legal-entity-registry/layerId))
 
-  (relation :legal-entity-registry/ownershipEdgeLinksEntity
-    (:from :legal-entity-registry/OwnershipEdge)
-    (:to :legal-entity-registry/LegalEntity)
-    (:foreign-key :legal-entity-registry/edgeId))
+  (relation :legal-entity-registry/entityHasCollectorTask
+    (:from :legal-entity-registry/LegalEntity)
+    (:to :legal-entity-registry/CollectorTask)
+    (:foreign-key :legal-entity-registry/entityId))
+
+  (cross-relation :legal-entity-registry/legalEntityRegistryToRepositoryAnchor
+    (:from :legal-entity-registry/LegalEntity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :legal-entity-registry/repositoryAnchorId))
+
+  (cross-relation :legal-entity-registry/legalEntityRegistryToCanonicalParent
+    (:from :legal-entity-registry/LegalEntity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :legal-entity-registry/canonicalTargetId))
 
   (action :legal-entity-registry/register-legal-entity
     (:target :legal-entity-registry/LegalEntity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new legal entity record with LEI validation and ISIC classification."))
+    (:meaning "Create a new legal entity record in the registry with initial GLEIF lookup and ISIC classification."))
 
   (action :legal-entity-registry/submit-filing
     (:target :legal-entity-registry/FilingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Submit a regulatory filing against an existing legal entity and set processing status to PENDING."))
+    (:meaning "Submit a regulatory filing for a legal entity, transitioning from DRAFT to SUBMITTED state with validation digest binding."))
+
+  (action :legal-entity-registry/sync-gleif-coverage
+    (:target :legal-entity-registry/GleifCoverage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness."))
 
   (action :legal-entity-registry/verify-ownership-edge
     (:target :legal-entity-registry/OwnershipEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark an ownership edge as verified against GLEIF source data."))
-
-  (action :legal-entity-registry/sync-gleif-coverage
-    (:target :legal-entity-registry/Gleifcoverage)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Trigger synchronization of GLEIF 3.0M dataset and update projection status."))
+    (:meaning "Re-verify an ownership edge against the latest GLEIF and registry data, updating the verifiedAt timestamp."))
 
   (action :legal-entity-registry/run-collector-task
     (:target :legal-entity-registry/CollectorTask)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute a StateGraph collector task and transition its execution state to RUNNING."))
+    (:meaning "Dispatch a LangGraph StateGraph collector task for a legal entity, initiating data collection or validation."))
+
+  (action :legal-entity-registry/promote-registry-layer
+    (:target :legal-entity-registry/RegistryLayer)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promote a registry layer to primary status, reassigning authoritative source designation."))
 
 )

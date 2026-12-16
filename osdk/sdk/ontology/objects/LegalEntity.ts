@@ -3,7 +3,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FilingRecord } from './FilingRecord.js';
 import type { OwnershipEdge } from './OwnershipEdge.js';
-import type { Gleifcoverage } from './Gleifcoverage.js';
+import type { GleifCoverage } from './GleifCoverage.js';
+import type { RegistryLayer } from './RegistryLayer.js';
+import type { CollectorTask } from './CollectorTask.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,41 +23,47 @@ import type {
 
 export namespace LegalEntity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeId'
     | 'egressPermitted'
     | 'entityId'
-    | 'entityStatus'
     | 'executionMode'
-    | 'gleifCoverage'
     | 'governanceStatus'
+    | 'isicCode'
     | 'jurisdictionCode'
+    | 'lastVerifiedAt'
+    | 'layerId'
     | 'legalName'
     | 'leiCode'
-    | 'registrationDate'
+    | 'ontologyVerificationState'
+    | 'registrationStatus'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly collectorTasks: CollectorTask.ObjectSet;
     readonly filingRecords: FilingRecord.ObjectSet;
-    readonly gleifCoverages: Gleifcoverage.ObjectSet;
+    readonly gleifCoverages: GleifCoverage.ObjectSet;
+    readonly governingLayer: $SingleLinkAccessor<RegistryLayer>;
     readonly ownershipEdges: OwnershipEdge.ObjectSet;
-    readonly sourceEdge: $SingleLinkAccessor<OwnershipEdge>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
+     *   display name: 'CreatedAt'
      */
-    readonly edgeId: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,21 +79,9 @@ export namespace LegalEntity {
     /**
      *   property status: active
      *
-     *   display name: 'EntityStatus'
-     */
-    readonly entityStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GleifCoverage'
-     */
-    readonly gleifCoverage: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -93,9 +91,27 @@ export namespace LegalEntity {
     /**
      *   property status: active
      *
+     *   display name: 'IsicCode'
+     */
+    readonly isicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'JurisdictionCode'
      */
     readonly jurisdictionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastVerifiedAt'
+     */
+    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LayerId'
+     */
+    readonly layerId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,9 +127,21 @@ export namespace LegalEntity {
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationStatus'
+     */
+    readonly registrationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -156,7 +184,7 @@ export interface LegalEntity extends $ObjectTypeDefinition {
     strictProps: LegalEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LegalEntity';
-    description: 'A registered legal entity identified by its GLEIF LEI, representing the canonical record in the registry.';
+    description: 'A registered legal entity tracked in the Itonami registry, keyed by LEI or internal identifier.';
     displayName: 'Legal Entity';
     icon: {
       type: 'blueprint';
@@ -165,16 +193,19 @@ export interface LegalEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      collectorTasks: $ObjectMetadata.Link<CollectorTask, true>;
       filingRecords: $ObjectMetadata.Link<FilingRecord, true>;
-      gleifCoverages: $ObjectMetadata.Link<Gleifcoverage, true>;
+      gleifCoverages: $ObjectMetadata.Link<GleifCoverage, true>;
+      governingLayer: $ObjectMetadata.Link<RegistryLayer, false>;
       ownershipEdges: $ObjectMetadata.Link<OwnershipEdge, true>;
-      sourceEdge: $ObjectMetadata.Link<OwnershipEdge, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -183,15 +214,15 @@ export interface LegalEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
+       *   display name: 'CreatedAt'
        */
-      edgeId: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +238,9 @@ export interface LegalEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityStatus'
-       */
-      entityStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GleifCoverage'
-       */
-      gleifCoverage: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +250,27 @@ export interface LegalEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsicCode'
+       */
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'JurisdictionCode'
        */
       jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastVerifiedAt'
+       */
+      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LayerId'
+       */
+      layerId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,9 +286,21 @@ export interface LegalEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'OntologyVerificationState'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationStatus'
+       */
+      registrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncGleifCoverage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     coverageId: {
       displayName: 'CoverageId';
       multiplicity: false;
@@ -23,11 +29,11 @@ export namespace syncGleifCoverage {
       nullable: false;
       type: 'timestamp';
     };
-    datasetVersion: {
-      displayName: 'DatasetVersion';
+    dataCompleteness: {
+      displayName: 'DataCompleteness';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -38,11 +44,17 @@ export namespace syncGleifCoverage {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    gleifStatus: {
+      displayName: 'GleifStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,16 +71,22 @@ export namespace syncGleifCoverage {
       nullable: false;
       type: 'timestamp';
     };
-    projectionStatus: {
-      displayName: 'ProjectionStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    recordCount: {
-      displayName: 'RecordCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncCount: {
+      displayName: 'SyncCount';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace syncGleifCoverage {
   };
 
   /**
-   * Trigger synchronization of GLEIF 3.0M dataset and update projection status.
+   * Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly coverageId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly datasetVersion: ActionParam.PrimitiveType<'string'>;
+    readonly dataCompleteness?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly gleifStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly lastSyncedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly projectionStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace syncGleifCoverage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger synchronization of GLEIF 3.0M dataset and update projection status.
+     * Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncGleifCoverage.Params,
@@ -132,32 +156,35 @@ export namespace syncGleifCoverage {
 }
 
 /**
- * Trigger synchronization of GLEIF 3.0M dataset and update projection status.
+ * Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} coverageId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} datasetVersion
+ * @param {ActionParam.PrimitiveType<"double">} [dataCompleteness]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} gleifStatus
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} lastSyncedAt
- * @param {ActionParam.PrimitiveType<"string">} [projectionStatus]
- * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [syncCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncGleifCoverage extends ActionDefinition<syncGleifCoverage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncGleifCoverage';
-    description: 'Trigger synchronization of GLEIF 3.0M dataset and update projection status.';
+    description: 'Trigger a GLEIF 3.0M dataset sync for a legal entity, updating coverage status and data completeness.';
     displayName: 'Sync GLEIF Coverage';
     modifiedEntities: {
-      Gleifcoverage: {
+      GleifCoverage: {
         created: true;
         modified: false;
       };

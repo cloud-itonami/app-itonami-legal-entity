@@ -1,4 +1,5 @@
 export {
+  promoteRegistryLayer,
   registerLegalEntity,
   runCollectorTask,
   submitFiling,
@@ -13,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CollectorTask,
   FilingRecord,
-  Gleifcoverage,
+  GleifCoverage,
+  RepositoryAnchor,
   LegalEntity,
+  SekaiShushuDomain,
   OwnershipEdge,
   RegistryLayer,
 } from './ontology/objects.js';

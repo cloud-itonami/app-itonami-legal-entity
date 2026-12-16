@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CollectorTask } from './CollectorTask.js';
+import type { LegalEntity } from './LegalEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,34 @@ import type {
 
 export namespace RegistryLayer {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'language'
-    | 'lastMigrationAt'
+    | 'healthStatus'
+    | 'isPrimary'
+    | 'lastSyncedAt'
     | 'layerId'
     | 'layerName'
-    | 'testCount'
+    | 'layerType'
+    | 'ontologyVerificationState'
+    | 'recordCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectorTasks: CollectorTask.ObjectSet;
+    readonly containedEntities: LegalEntity.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +72,21 @@ export namespace RegistryLayer {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'HealthStatus'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly healthStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'IsPrimary'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly isPrimary: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMigrationAt'
+     *   display name: 'LastSyncedAt'
      */
-    readonly lastMigrationAt: $PropType['timestamp'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +102,27 @@ export namespace RegistryLayer {
     /**
      *   property status: active
      *
-     *   display name: 'TestCount'
+     *   display name: 'LayerType'
      */
-    readonly testCount: $PropType['integer'] | undefined;
+    readonly layerType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordCount'
+     */
+    readonly recordCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface RegistryLayer extends $ObjectTypeDefinition {
     strictProps: RegistryLayer.StrictProps;
     requiredProps: 'layerId';
     apiName: 'RegistryLayer';
-    description: 'A distinct implementation layer within the legal-entity repository (appview, kotoba, lg-clj, or dispatcher), each with its own runtime and build root.';
+    description: 'A logical registry layer (e.g. RisingWave projection, AT PDS, LangGraph collector) that governs a subset of legal entity data.';
     displayName: 'Registry Layer';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface RegistryLayer extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectorTasks: $ObjectMetadata.Link<CollectorTask, true>;
+      containedEntities: $ObjectMetadata.Link<LegalEntity, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'layerId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,21 +219,21 @@ export interface RegistryLayer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'HealthStatus'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      healthStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'IsPrimary'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      isPrimary: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMigrationAt'
+       *   display name: 'LastSyncedAt'
        */
-      lastMigrationAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +249,27 @@ export interface RegistryLayer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TestCount'
+       *   display name: 'LayerType'
        */
-      testCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      layerType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordCount'
+       */
+      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

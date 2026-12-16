@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RegistryLayer } from './RegistryLayer.js';
+import type { LegalEntity } from './LegalEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +17,40 @@ import type {
 
 export namespace CollectorTask {
   export type PropertyKeys =
-    | 'assertionCount'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'executionState'
     | 'governanceStatus'
-    | 'lastRunAt'
-    | 'layerId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'retryCount'
+    | 'startedAt'
     | 'taskId'
     | 'taskName'
+    | 'taskStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentLayer: $SingleLinkAccessor<RegistryLayer>;
+    readonly parentEntity: $SingleLinkAccessor<LegalEntity>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssertionCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assertionCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +66,15 @@ export namespace CollectorTask {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionState'
+     *   display name: 'ExecutionMode'
      */
-    readonly executionState: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +84,27 @@ export namespace CollectorTask {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LayerId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly layerId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RetryCount'
      */
     readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +117,12 @@ export namespace CollectorTask {
      *   display name: 'TaskName'
      */
     readonly taskName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskStatus'
+     */
+    readonly taskStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface CollectorTask extends $ObjectTypeDefinition {
     strictProps: CollectorTask.StrictProps;
     requiredProps: 'taskId';
     apiName: 'CollectorTask';
-    description: 'A StateGraph collector task in the lg-clj LangGraph port, responsible for ingesting and normalizing entity data.';
+    description: 'A LangGraph StateGraph task that collects, validates, or dispatches legal entity data from an upstream source.';
     displayName: 'Collector Task';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface CollectorTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentLayer: $ObjectMetadata.Link<RegistryLayer, false>;
+      parentEntity: $ObjectMetadata.Link<LegalEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'taskId';
@@ -168,9 +189,15 @@ export interface CollectorTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssertionCount'
+       *   display name: 'CanonicalTargetId'
        */
-      assertionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +213,15 @@ export interface CollectorTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionState'
+       *   display name: 'ExecutionMode'
        */
-      executionState: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,21 +231,27 @@ export interface CollectorTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LayerId'
+       *   display name: 'RepositoryAnchorId'
        */
-      layerId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RetryCount'
        */
       retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,6 +264,12 @@ export interface CollectorTask extends $ObjectTypeDefinition {
        *   display name: 'TaskName'
        */
       taskName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskStatus'
+       */
+      taskStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

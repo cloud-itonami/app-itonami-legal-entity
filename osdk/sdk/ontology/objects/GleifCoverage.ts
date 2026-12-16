@@ -15,26 +15,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace Gleifcoverage {
+export namespace GleifCoverage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'coverageId'
     | 'createdAt'
-    | 'datasetVersion'
+    | 'dataCompleteness'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'gleifStatus'
     | 'governanceStatus'
     | 'lastSyncedAt'
-    | 'projectionStatus'
-    | 'recordCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'syncCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredEntity: $SingleLinkAccessor<LegalEntity>;
+    readonly parentEntity: $SingleLinkAccessor<LegalEntity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +59,9 @@ export namespace Gleifcoverage {
     /**
      *   property status: active
      *
-     *   display name: 'DatasetVersion'
+     *   display name: 'DataCompleteness'
      */
-    readonly datasetVersion: $PropType['string'] | undefined;
+    readonly dataCompleteness: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +83,12 @@ export namespace Gleifcoverage {
     /**
      *   property status: active
      *
+     *   display name: 'GleifStatus'
+     */
+    readonly gleifStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -86,15 +101,21 @@ export namespace Gleifcoverage {
     /**
      *   property status: active
      *
-     *   display name: 'ProjectionStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly projectionStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncCount'
+     */
+    readonly syncCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -110,34 +131,34 @@ export namespace Gleifcoverage {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<Gleifcoverage, Gleifcoverage.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<GleifCoverage, GleifCoverage.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof Gleifcoverage.Props = keyof Gleifcoverage.Props,
-  > = $Osdk.Instance<Gleifcoverage, OPTIONS, K>;
+    K extends keyof GleifCoverage.Props = keyof GleifCoverage.Props,
+  > = $Osdk.Instance<GleifCoverage, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof Gleifcoverage.Props = keyof Gleifcoverage.Props,
+    K extends keyof GleifCoverage.Props = keyof GleifCoverage.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface Gleifcoverage extends $ObjectTypeDefinition {
+export interface GleifCoverage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'Gleifcoverage';
+  apiName: 'GleifCoverage';
   primaryKeyApiName: 'coverageId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: Gleifcoverage.ObjectSet;
-    props: Gleifcoverage.Props;
-    linksType: Gleifcoverage.Links;
-    strictProps: Gleifcoverage.StrictProps;
+    objectSet: GleifCoverage.ObjectSet;
+    props: GleifCoverage.Props;
+    linksType: GleifCoverage.Links;
+    strictProps: GleifCoverage.StrictProps;
     requiredProps: 'coverageId';
-    apiName: 'Gleifcoverage';
-    description: 'Coverage status of a legal entity within the GLEIF 3.0M dataset, used by the dispatcher-side RisingWave projection.';
+    apiName: 'GleifCoverage';
+    description: 'GLEIF 3.0M dataset coverage snapshot for a legal entity, tracking sync freshness and data completeness.';
     displayName: 'GLEIF Coverage';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredEntity: $ObjectMetadata.Link<LegalEntity, false>;
+      parentEntity: $ObjectMetadata.Link<LegalEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'coverageId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +200,9 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DatasetVersion'
+       *   display name: 'DataCompleteness'
        */
-      datasetVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      dataCompleteness: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,6 +224,12 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GleifStatus'
+       */
+      gleifStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +242,21 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProjectionStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      projectionStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncCount'
+       */
+      syncCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +270,7 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.Gleifcoverage';
+    rid: 'ri.GleifCoverage';
     status: 'ACTIVE';
     titleProperty: 'coverageId';
     type: 'object';
@@ -239,13 +278,13 @@ export interface Gleifcoverage extends $ObjectTypeDefinition {
   };
 }
 
-export const Gleifcoverage = {
+export const GleifCoverage = {
   type: 'object',
-  apiName: 'Gleifcoverage',
+  apiName: 'GleifCoverage',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'coverageId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.Gleifcoverage',
+    rid: 'ri.GleifCoverage',
   },
-} satisfies Gleifcoverage & { internalDoNotUseMetadata: { rid: string } } as Gleifcoverage;
+} satisfies GleifCoverage & { internalDoNotUseMetadata: { rid: string } } as GleifCoverage;

@@ -17,25 +17,35 @@ import type {
 
 export namespace OwnershipEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'controlType'
     | 'createdAt'
     | 'edgeId'
-    | 'effectiveDate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ownershipRatio'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'ownershipPercentage'
+    | 'repositoryAnchorId'
+    | 'sourceEntityId'
+    | 'targetEntityId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verified';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly linkedEntities: LegalEntity.ObjectSet;
     readonly parentEntity: $SingleLinkAccessor<LegalEntity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,12 +64,6 @@ export namespace OwnershipEdge {
      *   display name: 'EdgeId'
      */
     readonly edgeId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +91,39 @@ export namespace OwnershipEdge {
     /**
      *   property status: active
      *
-     *   display name: 'OwnershipRatio'
+     *   display name: 'IsActive'
      */
-    readonly ownershipRatio: $PropType['double'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OwnershipPercentage'
+     */
+    readonly ownershipPercentage: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEntityId'
+     */
+    readonly sourceEntityId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetEntityId'
+     */
+    readonly targetEntityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,9 +139,9 @@ export namespace OwnershipEdge {
     /**
      *   property status: active
      *
-     *   display name: 'Verified'
+     *   display name: 'VerifiedAt'
      */
-    readonly verified: $PropType['boolean'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -138,7 +172,7 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
     strictProps: OwnershipEdge.StrictProps;
     requiredProps: 'edgeId';
     apiName: 'OwnershipEdge';
-    description: 'A directed edge representing ownership or control between two legal entities, modeled as a graph relationship.';
+    description: 'A directed ownership relationship between two legal entities, representing equity or control links.';
     displayName: 'Ownership Edge';
     icon: {
       type: 'blueprint';
@@ -147,19 +181,24 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      linkedEntities: $ObjectMetadata.Link<LegalEntity, true>;
       parentEntity: $ObjectMetadata.Link<LegalEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'edgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,12 +217,6 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
        *   display name: 'EdgeId'
        */
       edgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,9 +244,39 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OwnershipRatio'
+       *   display name: 'IsActive'
        */
-      ownershipRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OwnershipPercentage'
+       */
+      ownershipPercentage: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEntityId'
+       */
+      sourceEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetEntityId'
+       */
+      targetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,9 +292,9 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Verified'
+       *   display name: 'VerifiedAt'
        */
-      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.OwnershipEdge';
     status: 'ACTIVE';
